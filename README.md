@@ -161,12 +161,11 @@ To pay your bill using Transfer UI, click the "Pay" link next to any individual
 bill. This will take you to a Bill Details page where you can see details about
 your bill, including the original amount, and how much is still due.
 
-From the Bill Details page, enter an amount to pay and click the **Pay Bill**
-button.
-
-If this is your first time using this application and you have not connected
-Plaid to any checking or savings accounts with this user, Plaid will prompt you
-to connect to a new bank.
+From the Bill Details page, enter an amount to pay. If you already connected an
+account, select it and click the **Pay Bill** button. If you haven't connected a
+checking or savings account with this user (or you select **New account**), the
+**Pay Bill** button is replaced by an embedded Plaid institution search, where
+you can connect a new bank.
 
 Go through the standard process for connecting to a new bank in Sandbox -- pick
 any institution you'd like, enter `user_good` and `pass_good` as the user name
@@ -249,11 +248,11 @@ before, but with these differences:
 2. Inside of Link, the user is first asked to connect to a checking or savings
    account before they are presented with the transfer authorization form.
 
-3. When Link is complete, Plaid takes the `public_token` that it receives in the
-   `onSuccess()` callback, and sends it down to its server to exchange for an
-   access token, like you might do with any other Plaid product. This is bundled
-   into the `/payments/transfer_ui_complete` call, rather than making two
-   separate calls.
+3. When Link is complete with a new account, the client sends the
+   `public_token` that it receives in the `onSuccess()` callback to the server's
+   `/server/tokens/exchange_public_token` endpoint to exchange it for an access
+   token, like you might do with any other Plaid product. It then calls
+   `/server/payments/transfer_ui_complete`.
 
 4. Because our application still wants to know what account was eventually used
    with the transfer, our server also makes a separate call to `/transfer/get`,
@@ -379,7 +378,7 @@ This sample application uses the Plaid Dashboard. Next to every payment is a
 dashboard icon. Clicking this icon will take you to the Payment's appropriate
 entry in the Plaid dashboard. From there, you can click on "Next Event" to
 simulate the next event that normally takes place in the payment process. You
-can also click "Failed" to simulate when a transfer might fail (for instance, if
+can also click "Failure" to simulate when a transfer might fail (for instance, if
 you have an incorrect account or routing number) or "Return" to simulate when a
 transfer is returned (typically for insufficient funds, or if the user disputes
 a payment).
