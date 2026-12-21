@@ -80,7 +80,7 @@ const processPaymentEvent = async (event) => {
   // Ledger, but not the transfer's status, so we just log it.
   if (event.event_type === "adjustment") {
     console.warn(
-      `Payment ${paymentId} was adjusted by ${event.event_amount}: ${event.failure_reason?.description}`
+      `Payment ${paymentId} was adjusted by ${event.event_amount}: ${event.failure_reason?.description ?? "no reason given"}`
     );
     return;
   }
