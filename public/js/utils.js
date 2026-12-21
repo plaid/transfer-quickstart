@@ -97,6 +97,8 @@ export const getDetailsAboutStatus = function (status, failure_reason = "") {
       return "This payment has been sent to the ACH network and is typically settled within a day.";
     case "settled":
       return "The withdrawal has shown up on the user's bank statement. Funds will be placed in your Ledger's `pending` balance for 5 business days.";
+    case "funds_available":
+      return "The hold period has ended and the funds have moved to your Ledger's `available` balance. The user can still dispute an unauthorized charge for up to 60 days.";
     case "failed":
       return failure_reason;
     case "cancelled":

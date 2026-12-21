@@ -395,9 +395,12 @@ These events contain all of the information needed to stay on top of payment
 statuses. Most commonly, this will reflect the fact that a payment's status has
 changed. When a payment's status has changed, we record that information in our
 database and update the total amount due associated with a bill. Payments that
-are marked as `settled`, for instance, can generally be considered to be
-completed and can be deducted from the total "amount due." However, the user can
-still dispute unauthorized charges for up to 60 days after the payment. We also
+are marked as `settled` have been deducted from the user's bank account, so we
+subtract them from the total "amount due." A bill payment is a debit, so once
+its hold period ends, it moves to `funds_available`, which is the final state
+of a successful debit. However, the user can still dispute unauthorized charges
+for up to 60 days after the payment, so a `settled` or `funds_available` payment
+can still move to `returned`. We also
 display an "amount pending" value, which is the sum of the payments that are
 currently marked as "pending" or "posted".
 

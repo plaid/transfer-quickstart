@@ -8,6 +8,7 @@ const PAYMENT_STATUS = {
   PENDING: "pending",
   POSTED: "posted",
   SETTLED: "settled",
+  FUNDS_AVAILABLE: "funds_available",
   FAILED: "failed",
   CANCELLED: "cancelled",
   RETURNED: "returned",
