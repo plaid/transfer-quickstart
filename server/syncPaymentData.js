@@ -85,8 +85,10 @@ const processPaymentEvent = async (event) => {
     return;
   }
 
+  // Other events, like sweeps, guarantees, and refunds, don't change the
+  // payment's status either, so we skip them.
   if (!Object.values(PAYMENT_STATUS).includes(event.event_type)) {
-    console.error(`Unknown event type ${event.event_type}`);
+    console.log(`Skipping ${event.event_type} event for payment ${paymentId}`);
     return;
   }
   console.log(
