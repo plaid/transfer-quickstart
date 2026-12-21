@@ -6,9 +6,6 @@ const authenticate = require("../middleware/authenticate");
 const router = express.Router();
 router.use(authenticate);
 
-const WEBHOOK_URL =
-  process.env.WEBHOOK_URL || "https://www.example.com/server/receive_webhook";
-
 /**
  * Initiates a transfer payment using Plaid Transfer.
  * This function creates a transfer intent, records the payment attempt in the
@@ -189,7 +186,7 @@ async function createLinkTokenForTransferUI(
     client_name: "Pay My Utility Bill",
     language: "en",
     country_codes: ["US"],
-    webhook: WEBHOOK_URL,
+    webhook: process.env.SANDBOX_WEBHOOK_URL,
   };
   if (accountIdOrNull != null) {
     const accessToken = await db.getAccessTokenForUserAndAccount(

@@ -119,7 +119,9 @@ However, when you are running Transfer in the Sandbox environment, Transfer
 won't regularly send any webhooks. You'll need to tell Plaid, through its
 /sandbox/transfer/fire_webhook endpoint, to fire a webhook and to what URL. Our
 sample application grabs the URL to use from the SANDBOX_WEBHOOK_URL value in
-the .env file.
+the .env file. It also passes this URL to `/link/token/create`, so that Plaid
+sends Item webhooks (for instance, when a user needs to reconnect their bank)
+to the same receiver.
 
 ## 6. Run the application!
 
