@@ -87,7 +87,7 @@ export const initiatePayment = async (useEmbeddedSearch = false) => {
 
     // onSuccess doesn't mean a transfer was created. Transfer UI tells us that
     // in transfer_status, which is either COMPLETE or INCOMPLETE.
-    if (metadata.transfer_status !== "COMPLETE") {
+    if (metadata.transfer_status === "INCOMPLETE") {
       alert("Your payment wasn't created. Please try again.");
     }
   };
