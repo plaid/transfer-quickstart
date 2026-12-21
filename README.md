@@ -119,7 +119,9 @@ However, when you are running Transfer in the Sandbox environment, Transfer
 won't regularly send any webhooks. You'll need to tell Plaid, through its
 /sandbox/transfer/fire_webhook endpoint, to fire a webhook and to what URL. Our
 sample application grabs the URL to use from the SANDBOX_WEBHOOK_URL value in
-the .env file.
+the .env file. It also passes this URL to `/link/token/create`, so that Plaid
+sends Item webhooks (for instance, when a user needs to reconnect their bank)
+to the same receiver.
 
 ## 6. Run the application!
 
@@ -399,9 +401,12 @@ These events contain all of the information needed to stay on top of payment
 statuses. Most commonly, this will reflect the fact that a payment's status has
 changed. When a payment's status has changed, we record that information in our
 database and update the total amount due associated with a bill. Payments that
-are marked as `settled`, for instance, can generally be considered to be
-completed and can be deducted from the total "amount due." However, the user can
-still dispute unauthorized charges for up to 60 days after the payment. We also
+are marked as `settled` have been deducted from the user's bank account, so we
+subtract them from the total "amount due." A bill payment is a debit, so once
+its hold period ends, it moves to `funds_available`, which is the final state
+of a successful debit. However, the user can still dispute unauthorized charges
+for up to 60 days after the payment, so a `settled` or `funds_available` payment
+can still move to `returned`. We also
 display an "amount pending" value, which is the sum of the payments that are
 currently marked as "pending" or "posted".
 

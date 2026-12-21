@@ -11,9 +11,14 @@ async function recalculateBill(billId) {
   const billDetails = await db.adminGetBillDetails(billId);
   const payments = await db.adminGetPaymentsForBill(billId);
 
-  // 2. For any payment that's marked "settled", let's add it to our settled total
+  // 2. For any payment that's marked "settled" or "funds_available", let's add
+  // it to our settled total
   const settledTotal = payments
-    .filter((payment) => payment.status == PAYMENT_STATUS.SETTLED)
+    .filter(
+      (payment) =>
+        payment.status == PAYMENT_STATUS.SETTLED ||
+        payment.status == PAYMENT_STATUS.FUNDS_AVAILABLE
+    )
     .reduce((prev, payment) => prev + payment.amount_cents, 0);
 
   // 3. For any payment that's marked "pending" or "posted", let's add it to our pending amount

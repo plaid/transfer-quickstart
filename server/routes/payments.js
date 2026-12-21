@@ -6,9 +6,6 @@ const authenticate = require("../middleware/authenticate");
 const router = express.Router();
 router.use(authenticate);
 
-const WEBHOOK_URL =
-  process.env.WEBHOOK_URL || "https://www.example.com/server/receive_webhook";
-
 /**
  * Initiates a transfer payment using Plaid Transfer.
  * This function creates a transfer intent, records the payment attempt in the
@@ -91,7 +88,11 @@ router.post("/transfer_ui_complete", async (req, res, next) => {
       intentData.status
     );
 
-    if (intentData.account_id == null) {
+    // If the user didn't finish the payment (for instance, if it wasn't
+    // authorized), there's no transfer to look up.
+    if (intentData.transfer_id == null) {
+      console.log("No transfer was created from this transfer intent");
+    } else if (intentData.account_id == null) {
       console.log(
         "No account ID from the transfer intent, which means the user connected to a new one. Let's fetch that detail from the transfer"
       );
@@ -185,7 +186,7 @@ async function createLinkTokenForTransferUI(
     client_name: "Pay My Utility Bill",
     language: "en",
     country_codes: ["US"],
-    webhook: WEBHOOK_URL,
+    webhook: process.env.SANDBOX_WEBHOOK_URL || undefined,
   };
   if (accountIdOrNull != null) {
     const accessToken = await db.getAccessTokenForUserAndAccount(

@@ -16,7 +16,11 @@ const EXPECTED_NEXT_STATES = {
     PAYMENT_STATUS.CANCELLED,
   ],
   [PAYMENT_STATUS.POSTED]: [PAYMENT_STATUS.SETTLED, PAYMENT_STATUS.RETURNED],
-  [PAYMENT_STATUS.SETTLED]: [PAYMENT_STATUS.RETURNED],
+  [PAYMENT_STATUS.SETTLED]: [
+    PAYMENT_STATUS.FUNDS_AVAILABLE,
+    PAYMENT_STATUS.RETURNED,
+  ],
+  [PAYMENT_STATUS.FUNDS_AVAILABLE]: [PAYMENT_STATUS.RETURNED],
 };
 
 /**
@@ -52,8 +56,9 @@ async function syncPaymentData() {
 
 /**
  * Process a /sync event from Plaid. These events are sent to us when a transfer
- * changes status. Typically, they go from `pending` to `posted` to `settled`, 
- * but there are other things that can happen along the way, like a transfer
+ * changes status. Typically, they go from `pending` to `posted` to `settled`
+ * (and, for debits like these bill payments, on to `funds_available`), but
+ * there are other things that can happen along the way, like a transfer
  * being returned or failing.
  */
 const processPaymentEvent = async (event) => {
@@ -71,8 +76,19 @@ const processPaymentEvent = async (event) => {
   const paymentId = existingPayment.id;
   const billId = existingPayment.bill_id;
 
+  // An adjustment (such as a dishonored return) changes the amount in your
+  // Ledger, but not the transfer's status, so we just log it.
+  if (event.event_type === "adjustment") {
+    console.warn(
+      `Payment ${paymentId} was adjusted by ${event.event_amount}: ${event.failure_reason?.description ?? "no reason given"}`
+    );
+    return;
+  }
+
+  // Other events, like sweeps, guarantees, and refunds, don't change the
+  // payment's status either, so we skip them.
   if (!Object.values(PAYMENT_STATUS).includes(event.event_type)) {
-    console.error(`Unknown event type ${event.event_type}`);
+    console.log(`Skipping ${event.event_type} event for payment ${paymentId}`);
     return;
   }
   console.log(
