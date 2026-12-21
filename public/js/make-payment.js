@@ -70,7 +70,7 @@ export const initiatePayment = async (useEmbeddedSearch = false) => {
   // When we're all done, we're going to send the public token and the
   // original transfer intent ID back to the server so we can gather some
   // information about the payment that was just created.
-  const successHandler = async (publicToken, _) => {
+  const successHandler = async (publicToken, metadata) => {
     console.log("Finished with Link!");
     if (accountId === "new") {
       console.log(
@@ -84,6 +84,12 @@ export const initiatePayment = async (useEmbeddedSearch = false) => {
       transferIntentId,
     });
     await Promise.all([getBillDetails(), getPaymentOptions()]);
+
+    // onSuccess doesn't mean a transfer was created. Transfer UI tells us that
+    // in transfer_status, which is either COMPLETE or INCOMPLETE.
+    if (metadata.transfer_status !== "COMPLETE") {
+      alert("Your payment wasn't created. Please try again.");
+    }
   };
   if (useEmbeddedSearch) {
     const targetElement = document.querySelector("#plaidEmbedContainer");

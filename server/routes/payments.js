@@ -91,7 +91,11 @@ router.post("/transfer_ui_complete", async (req, res, next) => {
       intentData.status
     );
 
-    if (intentData.account_id == null) {
+    // If the user didn't finish the payment (for instance, if it wasn't
+    // authorized), there's no transfer to look up.
+    if (intentData.transfer_id == null) {
+      console.log("No transfer was created from this transfer intent");
+    } else if (intentData.account_id == null) {
       console.log(
         "No account ID from the transfer intent, which means the user connected to a new one. Let's fetch that detail from the transfer"
       );
