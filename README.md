@@ -369,8 +369,12 @@ of hours later, (where its status would change to "Posted") and then the payment
 will appear on the user's bank statement in a day or so (where its status would
 change to "Settled.")
 
-In the Sandbox environment, this doesn't happen automatically. You will need to
-change the status of the transfer manually. You can either do this by making
+In the Sandbox environment, this doesn't happen automatically unless you use one
+of the special amounts that trigger
+[automatic Sandbox simulations](https://plaid.com/docs/transfer/sandbox/#automatic-sandbox-simulations).
+For example, a payment of $11.11 will automatically move through the full
+payment lifecycle, and a payment of $22.22 will automatically fail. Otherwise,
+you will need to change the status of the transfer manually. You can either do this by making
 calls to the `/sandbox/transfer/simulate` endpoint, or by using the UI within
 the Plaid Dashboard.
 
@@ -425,8 +429,10 @@ has changed. You may wish to have your application run `/transfer/event/sync` in
 response to receiving this webhook as a way of automatically staying up to date
 with any changes to your users' payments.
 
-In the Sandbox environment, however, Plaid does not automatically fire any
-webhooks. Your application will need to make a call to
+In the Sandbox environment, however, Plaid only fires webhooks automatically for
+transfers that use one of the
+[automatic Sandbox simulation](https://plaid.com/docs/transfer/sandbox/#automatic-sandbox-simulations)
+amounts, such as $11.11. Otherwise, your application will need to make a call to
 `/sandbox/transfer/fire_webhook`, which tells Plaid to send a
 `TRANSFER_EVENTS_UPDATE` webhook to a URL that you pass in.
 
