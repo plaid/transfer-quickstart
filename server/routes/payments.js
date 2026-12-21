@@ -186,7 +186,7 @@ async function createLinkTokenForTransferUI(
     client_name: "Pay My Utility Bill",
     language: "en",
     country_codes: ["US"],
-    webhook: process.env.SANDBOX_WEBHOOK_URL,
+    webhook: process.env.SANDBOX_WEBHOOK_URL || undefined,
   };
   if (accountIdOrNull != null) {
     const accessToken = await db.getAccessTokenForUserAndAccount(

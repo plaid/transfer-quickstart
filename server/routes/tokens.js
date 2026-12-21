@@ -125,7 +125,7 @@ const generateLinkToken = async (userObj) => {
     client_name: "Bill Transfer App",
     language: "en",
     country_codes: ["US"],
-    webhook: process.env.SANDBOX_WEBHOOK_URL,
+    webhook: process.env.SANDBOX_WEBHOOK_URL || undefined,
   });
   // Send this back to your client
   return tokenResponse.data.link_token;
