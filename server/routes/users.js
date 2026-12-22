@@ -24,7 +24,7 @@ router.post("/create", async (req, res, next) => {
     const userId = uuidv4();
     const result = await db.addUser(userId, username, firstName, lastName);
     console.log(`User creation result is ${JSON.stringify(result)}`);
-    if (result["lastID"] != null) {
+    if (result.changes > 0) {
       res.cookie("signedInUser", userId, {
         maxAge: 1000 * 60 * 60 * 24 * 30,
         httpOnly: true,
