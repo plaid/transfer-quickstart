@@ -34,10 +34,9 @@ router.post("/exchange_public_token", async (req, res, next) => {
     const publicToken = escape(req.body.publicToken);
     const returnAccountId = escape(req.body.returnAccountId);
 
-    const tokenResponse = await plaidClient.itemPublicTokenExchange({
+    const tokenData = await plaidClient.item.exchangePublicToken({
       public_token: publicToken,
     });
-    const tokenData = tokenResponse.data;
     await db.addItem(tokenData.item_id, userId, tokenData.access_token);
     await populateBankName(tokenData.item_id, tokenData.access_token);
     await populateAccountNames(tokenData.access_token);
@@ -45,10 +44,9 @@ router.post("/exchange_public_token", async (req, res, next) => {
     let accountId = "";
     if (returnAccountId) {
       // Let's grab an account from the item that was just added
-      const acctsResponse = await plaidClient.accountsGet({
+      const acctsData = await plaidClient.accounts.get({
         access_token: tokenData.access_token,
       });
-      const acctsData = acctsResponse.data;
       if (acctsData.accounts.length === 0) {
         throw new Error(
           `No accounts were returned for item ${tokenData.item_id}`
@@ -71,18 +69,18 @@ router.post("/exchange_public_token", async (req, res, next) => {
  */
 const populateBankName = async (itemId, accessToken) => {
   try {
-    const itemResponse = await plaidClient.itemGet({
+    const itemResponse = await plaidClient.item.get({
       access_token: accessToken,
     });
-    const institutionId = itemResponse.data.item.institution_id;
+    const institutionId = itemResponse.item.institution_id;
     if (institutionId == null) {
       return;
     }
-    const institutionResponse = await plaidClient.institutionsGetById({
+    const institutionResponse = await plaidClient.institutions.getById({
       institution_id: institutionId,
       country_codes: ["US"],
     });
-    const institutionName = institutionResponse.data.institution.name;
+    const institutionName = institutionResponse.institution.name;
     await db.addBankNameForItem(itemId, institutionName);
   } catch (error) {
     console.log(`Ran into an error! ${error}`);
@@ -95,10 +93,9 @@ const populateBankName = async (itemId, accessToken) => {
  */
 const populateAccountNames = async (accessToken) => {
   try {
-    const acctsResponse = await plaidClient.accountsGet({
+    const acctsData = await plaidClient.accounts.get({
       access_token: accessToken,
     });
-    const acctsData = acctsResponse.data;
     const itemId = acctsData.item.item_id;
     await Promise.all(
       acctsData.accounts.map(async (acct) => {
@@ -119,7 +116,7 @@ const populateAccountNames = async (accessToken) => {
  * Performs the work of actually generating a link token from the Plaid API.
  */
 const generateLinkToken = async (userObj) => {
-  const tokenResponse = await plaidClient.linkTokenCreate({
+  const tokenResponse = await plaidClient.link.createToken({
     user: { client_user_id: userObj.id },
     products: ["transfer"],
     client_name: "Bill Transfer App",
@@ -128,7 +125,7 @@ const generateLinkToken = async (userObj) => {
     webhook: process.env.SANDBOX_WEBHOOK_URL || undefined,
   });
   // Send this back to your client
-  return tokenResponse.data.link_token;
+  return tokenResponse.link_token;
 };
 
 module.exports = router;

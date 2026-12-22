@@ -22,6 +22,8 @@ and
 
 [The Plaid Transfer Quickstart Demo video](https://www.youtube.com/watch?v=A080EKpXbBQ) is the companion video guide for this Quickstart and provides a tutorial walkthrough of the code.
 
+Since the creation of the video, this sample app has been migrated to a newer Plaid SDK version and has had some minor updates to fix bugs and better reflect Transfer functionality. If you are following along in the video and would like to see a full comparison of all of the changes to the code shown in the video, see [Appendix: Differences from the Video](#appendix-differences-from-the-video).
+
 # Installation
 
 We recommend having Node 20.19+ or 22.12+ before attempting to run this
@@ -504,3 +506,30 @@ Plaid Transfer.
 - `js/utils.js` -- Utilities, including the `callMyServer` method (which
   communicates with our server) and functions to display dates and currency in a
   user-friendly way.
+
+# Appendix: Differences from the Video
+
+Since the creation of the video, this sample app has been migrated to a newer Plaid SDK version and has had some minor updates to fix bugs and better reflect Transfer functionality. The current app differs from the code shown in the video in these ways:
+
+| In the video | In this repo |
+|---|---|
+| Responses under `.data`, such as `response.data.transfer` | Responses returned directly, such as `response.transfer` |
+| `transferIntentCreate` | `transfer.intent.create` |
+| `transferIntentGet` | `transfer.intent.get` |
+| `transferAuthorizationCreate` | `transfer.authorization.create` |
+| `transferCreate` | `transfer.create` |
+| `transferGet` | `transfer.get` |
+| `transferEventSync` | `transfer.event.sync` |
+| `linkTokenCreate` | `link.createToken` |
+| `itemPublicTokenExchange` | `item.exchangePublicToken` |
+| `accountsGet` | `accounts.get` |
+| `sandboxTransferFireWebhook` | `sandbox.fireTransferWebhook` |
+| The Transfer UI Link token uses `WEBHOOK_URL`, which defaults to an example.com URL, and the other Link token sets no webhook | Both Link tokens use `SANDBOX_WEBHOOK_URL`, and leave out `webhook` when it's blank |
+| The user's legal name is `first_name last_name` | The legal name falls back to "Test User" when both names are blank |
+| The Transfer UI success handler ignores `metadata` | It shows an alert when `metadata.transfer_status` is `INCOMPLETE` |
+| The client refreshes with `Promise.all[(getBillDetails(), getPaymentOptions())]` | `Promise.all([getBillDetails(), getPaymentOptions()])` |
+| `transfer_ui_complete` looks up the transfer whenever the intent has no `account_id` | It first checks that the intent has a `transfer_id`, since no transfer is created if the user doesn't finish |
+| When the public token exchange returns an account, it takes the first one | It throws an error if the Item has no accounts |
+| Every transfer event is treated as a status change | `adjustment` events are logged, and other events that don't change a transfer's status, such as sweeps and refunds, are skipped |
+| `settled` is the last status a payment can move to, and the bill counts `settled` payments as paid | Debits can move from `settled` to `funds_available`, and the bill counts both as paid |
+| The webhook handler calls `syncPaymentData()` | It calls `syncPaymentData().catch(...)`, so a failed sync is logged |
