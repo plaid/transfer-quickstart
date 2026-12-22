@@ -22,7 +22,7 @@ and
 
 [The Plaid Transfer Quickstart Demo video](https://www.youtube.com/watch?v=A080EKpXbBQ) is the companion video guide for this Quickstart and provides a tutorial walkthrough of the code.
 
-The video was recorded in 2024, and the app has changed since then, including a move to the current Plaid Node SDK. See [Differences from the video](#differences-from-the-video).
+If you are following along in the video and would like to see a full comparison of all of the changes to the code shown in the video, see [Appendix: Differences from the Video](#appendix-differences-from-the-video).
 
 # Installation
 
@@ -507,15 +507,13 @@ Plaid Transfer.
   communicates with our server) and functions to display dates and currency in a
   user-friendly way.
 
-# Differences from the video
+# Appendix: Differences from the Video
 
-The current app differs from the video in these ways:
+The current app differs from the code shown in the video in these ways:
 
 | In the video | In this repo |
 |---|---|
-| `new PlaidApi(new Configuration({ ... }))` | `new PlaidClient({ clientId, secret, version, environment })` |
 | Responses under `.data`, such as `response.data.transfer` | Responses returned directly, such as `response.transfer` |
-| Plaid errors in `err.response.data` | Plaid errors are a `PlaidError`, with the error in `err.body` |
 | `transferIntentCreate` | `transfer.intent.create` |
 | `transferIntentGet` | `transfer.intent.get` |
 | `transferAuthorizationCreate` | `transfer.authorization.create` |
@@ -525,13 +523,16 @@ The current app differs from the video in these ways:
 | `linkTokenCreate` | `link.createToken` |
 | `itemPublicTokenExchange` | `item.exchangePublicToken` |
 | `itemGet` | `item.get` |
-| `itemRemove` | `item.remove` |
-| `accountsGet` | `accounts.get` |
 | `institutionsGetById` | `institutions.getById` |
+| `accountsGet` | `accounts.get` |
 | `sandboxTransferFireWebhook` | `sandbox.fireTransferWebhook` |
-| Node 16 or later | Node 20.19+ or 22.12+ |
-| `settled` is the last status of a successful payment | Debits move from `settled` to `funds_available` when the hold period ends. The app counts both as paid. |
-| In Sandbox, transfers only change status when you simulate it, and webhooks only fire when you ask | Transfers for special amounts, such as $11.11, move through their lifecycle and fire webhooks on their own. See [automatic Sandbox simulations](https://plaid.com/docs/transfer/sandbox/#automatic-sandbox-simulations). |
+| The Transfer UI Link token uses `WEBHOOK_URL`, which defaults to an example.com URL, and the other Link token sets no webhook | Both Link tokens use `SANDBOX_WEBHOOK_URL`, and leave out `webhook` when it's blank |
+| The user's legal name is `first_name last_name` | The legal name falls back to "Test User" when both names are blank |
+| The Transfer UI success handler ignores `metadata` | It shows an alert when `metadata.transfer_status` is `INCOMPLETE` |
+| The client refreshes with `Promise.all[(getBillDetails(), getPaymentOptions())]` | `Promise.all([getBillDetails(), getPaymentOptions()])` |
+| `transfer_ui_complete` looks up the transfer whenever the intent has no `account_id` | It first checks that the intent has a `transfer_id`, since no transfer is created if the user doesn't finish |
+| When the public token exchange returns an account, it takes the first one | It throws an error if the Item has no accounts |
+| A declined authorization leaves the payment at `waiting_for_auth` | The payment is marked `denied` |
 | Every transfer event is treated as a status change | `adjustment` events are logged, and other events that don't change a transfer's status, such as sweeps and refunds, are skipped |
-| The Transfer UI success handler assumes a transfer was created | The app checks `metadata.transfer_status` and shows an alert when it's `INCOMPLETE` |
-| `SANDBOX_WEBHOOK_URL` is only used by the "Fire a webhook" button | It's also set as the webhook on both Link tokens, so Item webhooks reach the receiver too |
+| `settled` is the last status a payment can move to, and the bill counts `settled` payments as paid | Debits can move from `settled` to `funds_available`, and the bill counts both as paid |
+| The webhook handler calls `syncPaymentData()` | It calls `syncPaymentData().catch(...)`, so a failed sync is logged |
