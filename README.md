@@ -533,4 +533,3 @@ Since the creation of the video, this sample app has been migrated to a newer Pl
 | Every transfer event is treated as a status change | `adjustment` events are logged, and other events that don't change a transfer's status, such as sweeps and refunds, are skipped |
 | `settled` is the last status a payment can move to, and the bill counts `settled` payments as paid | Debits can move from `settled` to `funds_available`, and the bill counts both as paid |
 | The webhook handler calls `syncPaymentData()` | It calls `syncPaymentData().catch(...)`, so a failed sync is logged |
-| `server/db.js` uses the `sqlite3` and `sqlite` packages, with `await db.get(...)` / `db.run(...)` | It uses `better-sqlite3`, with synchronous `db.prepare(...).get()` / `.run()` |
