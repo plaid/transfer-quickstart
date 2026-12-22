@@ -522,8 +522,6 @@ The current app differs from the code shown in the video in these ways:
 | `transferEventSync` | `transfer.event.sync` |
 | `linkTokenCreate` | `link.createToken` |
 | `itemPublicTokenExchange` | `item.exchangePublicToken` |
-| `itemGet` | `item.get` |
-| `institutionsGetById` | `institutions.getById` |
 | `accountsGet` | `accounts.get` |
 | `sandboxTransferFireWebhook` | `sandbox.fireTransferWebhook` |
 | The Transfer UI Link token uses `WEBHOOK_URL`, which defaults to an example.com URL, and the other Link token sets no webhook | Both Link tokens use `SANDBOX_WEBHOOK_URL`, and leave out `webhook` when it's blank |
@@ -532,7 +530,6 @@ The current app differs from the code shown in the video in these ways:
 | The client refreshes with `Promise.all[(getBillDetails(), getPaymentOptions())]` | `Promise.all([getBillDetails(), getPaymentOptions()])` |
 | `transfer_ui_complete` looks up the transfer whenever the intent has no `account_id` | It first checks that the intent has a `transfer_id`, since no transfer is created if the user doesn't finish |
 | When the public token exchange returns an account, it takes the first one | It throws an error if the Item has no accounts |
-| A declined authorization leaves the payment at `waiting_for_auth` | The payment is marked `denied` |
 | Every transfer event is treated as a status change | `adjustment` events are logged, and other events that don't change a transfer's status, such as sweeps and refunds, are skipped |
 | `settled` is the last status a payment can move to, and the bill counts `settled` payments as paid | Debits can move from `settled` to `funds_available`, and the bill counts both as paid |
 | The webhook handler calls `syncPaymentData()` | It calls `syncPaymentData().catch(...)`, so a failed sync is logged |
