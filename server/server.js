@@ -44,8 +44,8 @@ app.use("/server/debug", debugRouter);
  */
 const errorHandler = function (err, req, res, next) {
   console.error(`Your error:`);
-  console.error(err.body);
-  if (err instanceof PlaidError) {
+  console.error(err.body ?? err);
+  if (err instanceof PlaidError && err.body != null) {
     res.status(500).send(err.body);
   } else {
     res.status(500).send({
