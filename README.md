@@ -22,7 +22,7 @@ and
 
 [The Plaid Transfer Quickstart Demo video](https://www.youtube.com/watch?v=A080EKpXbBQ) is the companion video guide for this Quickstart and provides a tutorial walkthrough of the code.
 
-Since the creation of the video, this sample app has been migrated to a newer SDK version. If you are following along in the video and would like to see a full comparison of all of the changes to the code shown in the video, see [Appendix: Differences from the Video](#appendix-differences-from-the-video).
+Since the creation of the video, this sample app has been migrated to a newer Plaid SDK version. If you are following along in the video and would like to see a full comparison of all of the changes to the code shown in the video, see [Appendix: Differences from the Video](#appendix-differences-from-the-video).
 
 # Installation
 
@@ -509,7 +509,7 @@ Plaid Transfer.
 
 # Appendix: Differences from the Video
 
-Since the creation of the video, this sample app has been migrated to a newer SDK version. The current app differs from the code shown in the video in these ways:
+Since the creation of the video, this sample app has been migrated to a newer Plaid SDK version. The current app differs from the code shown in the video in these ways:
 
 | In the video | In this repo |
 |---|---|
