@@ -36,11 +36,11 @@ async function syncPaymentData() {
 
   let fetchMore = true;
   while (fetchMore) {
-    const nextBatch = await plaidClient.transferEventSync({
+    const nextBatch = await plaidClient.transfer.event.sync({
       after_id: lastSyncNum,
       count: 20,
     });
-    const sortedEvents = nextBatch.data.transfer_events.sort(
+    const sortedEvents = nextBatch.transfer_events.sort(
       (a, b) => a.event_id - b.event_id
     );
 
@@ -49,7 +49,7 @@ async function syncPaymentData() {
       lastSyncNum = event.event_id;
     }
     // The has_more field was just added in March of 2024!
-    fetchMore = nextBatch.data.has_more;
+    fetchMore = nextBatch.has_more;
   }
   await db.setLastSyncNum(lastSyncNum);
 }

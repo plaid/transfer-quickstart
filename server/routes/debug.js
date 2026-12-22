@@ -43,7 +43,7 @@ router.post("/sync_events", async (req, res, next) => {
 router.post("/fire_webhook", async (req, res, next) => {
   try {
     const webhookUrl = process.env.SANDBOX_WEBHOOK_URL;
-    await plaidClient.sandboxTransferFireWebhook({
+    await plaidClient.sandbox.fireTransferWebhook({
       webhook: webhookUrl,
     });
     res.json({ status: "done" });

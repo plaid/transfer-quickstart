@@ -22,6 +22,33 @@ and
 
 [The Plaid Transfer Quickstart Demo video](https://www.youtube.com/watch?v=A080EKpXbBQ) is the companion video guide for this Quickstart and provides a tutorial walkthrough of the code.
 
+The video was recorded in 2024. Since then, the app has moved to the current Plaid Node SDK, and a few other things have changed:
+
+| In the video | In this repo |
+|---|---|
+| `new PlaidApi(new Configuration({ ... }))` | `new PlaidClient({ clientId, secret, version, environment })` |
+| Responses under `.data`, such as `response.data.transfer` | Responses returned directly, such as `response.transfer` |
+| Plaid errors in `err.response.data` | Plaid errors are a `PlaidError`, with the error in `err.body` |
+| `transferIntentCreate` | `transfer.intent.create` |
+| `transferIntentGet` | `transfer.intent.get` |
+| `transferAuthorizationCreate` | `transfer.authorization.create` |
+| `transferCreate` | `transfer.create` |
+| `transferGet` | `transfer.get` |
+| `transferEventSync` | `transfer.event.sync` |
+| `linkTokenCreate` | `link.createToken` |
+| `itemPublicTokenExchange` | `item.exchangePublicToken` |
+| `itemGet` | `item.get` |
+| `itemRemove` | `item.remove` |
+| `accountsGet` | `accounts.get` |
+| `institutionsGetById` | `institutions.getById` |
+| `sandboxTransferFireWebhook` | `sandbox.fireTransferWebhook` |
+| Node 16 or later | Node 20.19+ or 22.12+ |
+| `settled` is the last status of a successful payment | Debits move from `settled` to `funds_available` when the hold period ends. The app counts both as paid. |
+| In Sandbox, transfers only change status when you simulate it, and webhooks only fire when you ask | Transfers for special amounts, such as $11.11, move through their lifecycle and fire webhooks on their own. See [automatic Sandbox simulations](https://plaid.com/docs/transfer/sandbox/#automatic-sandbox-simulations). |
+| Every transfer event is treated as a status change | `adjustment` events are logged, and other events that don't change a transfer's status, such as sweeps and refunds, are skipped |
+| The Transfer UI success handler assumes a transfer was created | The app checks `metadata.transfer_status` and shows an alert when it's `INCOMPLETE` |
+| `SANDBOX_WEBHOOK_URL` is only used by the "Fire a webhook" button | It's also set as the webhook on both Link tokens, so Item webhooks reach the receiver too |
+
 # Installation
 
 We recommend having Node 20.19+ or 22.12+ before attempting to run this

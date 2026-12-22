@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
+const { PlaidError } = require("plaid");
 
 const APP_PORT = process.env.APP_PORT || 8000;
 
@@ -43,9 +44,9 @@ app.use("/server/debug", debugRouter);
  */
 const errorHandler = function (err, req, res, next) {
   console.error(`Your error:`);
-  console.error(err.response?.data);
-  if (err.response?.data != null) {
-    res.status(500).send(err.response.data);
+  console.error(err.body);
+  if (err instanceof PlaidError) {
+    res.status(500).send(err.body);
   } else {
     res.status(500).send({
       error_code: "OTHER_ERROR",

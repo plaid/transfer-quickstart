@@ -70,10 +70,10 @@ router.post("/transfer_ui_complete", async (req, res, next) => {
   const { transferIntentId } = req.body;
   const userId = req.userId;
   try {
-    const response = await plaidClient.transferIntentGet({
+    const response = await plaidClient.transfer.intent.get({
       transfer_intent_id: transferIntentId,
     });
-    const intentData = response.data.transfer_intent;
+    const intentData = response.transfer_intent;
     console.dir(intentData, { depth: null });
 
     await db.updatePaymentWithTransferIntent(
@@ -96,14 +96,14 @@ router.post("/transfer_ui_complete", async (req, res, next) => {
       console.log(
         "No account ID from the transfer intent, which means the user connected to a new one. Let's fetch that detail from the transfer"
       );
-      const transferResponse = await plaidClient.transferGet({
+      const transferResponse = await plaidClient.transfer.get({
         transfer_id: intentData.transfer_id,
       });
-      console.dir(transferResponse.data, { depth: null });
+      console.dir(transferResponse, { depth: null });
       await db.updatePaymentWithAccountId(
         userId,
         intentData.transfer_id,
-        transferResponse.data.transfer.account_id
+        transferResponse.transfer.account_id
       );
     }
 
@@ -156,11 +156,11 @@ async function getTransferIntentId(
   }
 
   console.log(intentCreateObject);
-  const response = await plaidClient.transferIntentCreate(intentCreateObject);
-  console.log(response.data);
+  const response = await plaidClient.transfer.intent.create(intentCreateObject);
+  console.log(response);
   // We'll return the transfer intent ID to the client so they can start
   // transfer UI
-  return response.data.transfer_intent.id;
+  return response.transfer_intent.id;
 }
 
 /**
@@ -199,10 +199,10 @@ async function createLinkTokenForTransferUI(
   }
   console.log(linkTokenCreateObject);
 
-  const response = await plaidClient.linkTokenCreate(linkTokenCreateObject);
-  console.log(response.data);
+  const response = await plaidClient.link.createToken(linkTokenCreateObject);
+  console.log(response);
 
-  return response.data.link_token;
+  return response.link_token;
 }
 
 module.exports = router;

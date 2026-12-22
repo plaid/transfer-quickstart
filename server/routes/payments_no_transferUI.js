@@ -159,7 +159,7 @@ async function authorizeTransfer(
   const userInfo = await db.getUserRecord(userId);
   const legalName = `${userInfo.first_name} ${userInfo.last_name}`.trim() || "Test User";
 
-  const response = await plaidClient.transferAuthorizationCreate({
+  const response = await plaidClient.transfer.authorization.create({
     access_token: accessToken,
     account_id: accountId,
     type: "debit",
@@ -172,8 +172,8 @@ async function authorizeTransfer(
       legal_name: legalName,
     },
   });
-  console.dir(response.data, { depth: null });
-  const authObject = response.data.authorization;
+  console.dir(response, { depth: null });
+  const authObject = response.authorization;
   let authStatus = "";
 
   if (authObject.decision === "declined") {
@@ -213,7 +213,7 @@ async function createTransferAfterAuthorization(
   paymentAsString,
   authId
 ) {
-  const transferResponse = await plaidClient.transferCreate({
+  const transferResponse = await plaidClient.transfer.create({
     access_token: accessToken,
     account_id: accountId,
     description: "Payment",
@@ -224,8 +224,8 @@ async function createTransferAfterAuthorization(
     authorization_id: authId,
   });
 
-  console.log(transferResponse.data);
-  const transferObject = transferResponse.data.transfer;
+  console.log(transferResponse);
+  const transferObject = transferResponse.transfer;
 
   // Let's update the transfer status
   await db.updatePaymentWithTransferInfo(

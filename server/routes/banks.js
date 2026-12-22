@@ -45,7 +45,7 @@ router.post("/deactivate", async (req, res, next) => {
     console.log("Deactivating item", itemId, "for user", userId);
     const accessToken = await db.getAccessTokenForUserAndItem(userId, itemId);
     console.log("Access token:", accessToken);
-    await plaidClient.itemRemove({
+    await plaidClient.item.remove({
       access_token: accessToken,
     });
     await db.deactivateItem(itemId);

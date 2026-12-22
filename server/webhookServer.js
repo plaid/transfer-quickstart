@@ -1,5 +1,6 @@
 require("dotenv").config();
 const express = require("express");
+const { PlaidError } = require("plaid");
 const { syncPaymentData } = require("./syncPaymentData");
 
 /**
@@ -122,8 +123,8 @@ function handleTransferWebhook(code, requestBody) {
 const errorHandler = function (err, req, res, next) {
   console.error(`Your error:`);
   console.error(err);
-  if (err.response?.data != null) {
-    res.status(500).send(err.response.data);
+  if (err instanceof PlaidError) {
+    res.status(500).send(err.body);
   } else {
     res.status(500).send({
       error_code: "OTHER_ERROR",
